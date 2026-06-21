@@ -101,7 +101,10 @@ func (n *Node) HandleRequestVote(args RequestVoteArgs) RequestVoteReply {
 
 	if n.votedFor == "" || n.votedFor == args.CandidateID {
 		n.votedFor = args.CandidateID
-		n.resetTimer <- struct{}{}
+		select {
+		case n.resetTimer <- struct{}{}:
+		default:
+		}
 		slog.Debug("granted vote", "node", n.id, "candidate", args.CandidateID, "term", args.Term)
 		return RequestVoteReply{Term: n.currentTerm, VoteGranted: true}
 	}
@@ -128,6 +131,7 @@ func (n *Node) HandleAppendEntries(args AppendEntriesArgs) AppendEntriesReply {
 	prev := n.state
 	n.state = Follower
 	n.currentTerm = args.Term
+	n.votedFor = ""
 	n.resetTimer <- struct{}{}
 
 	switch prev {
