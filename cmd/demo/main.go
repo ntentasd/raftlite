@@ -6,7 +6,9 @@ import (
 	"log/slog"
 	"os"
 	"slices"
+	"time"
 
+	"github.com/lmittmann/tint"
 	"github.com/ntentasd/raftlite"
 	"golang.org/x/sync/errgroup"
 )
@@ -19,7 +21,9 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: level}))
+	logger := slog.New(
+		tint.NewHandler(os.Stdout, &tint.Options{Level: level, TimeFormat: time.DateTime}),
+	)
 	slog.SetDefault(logger)
 
 	tran := raftlite.NewTransport()
